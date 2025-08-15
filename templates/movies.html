@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Movies - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-film me-2"></i>
+                        Movie Collection
+                    </h5>
+                    
+                    <!-- Search Form -->
+                    <form method="GET" class="d-flex" style="max-width: 300px;">
+                        <input class="form-control me-2" type="search" name="search" 
+                               placeholder="Search movies..." value="{{ search }}">
+                        <button class="btn btn-outline-primary" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                {% if movies %}
+                    <div class="row">
+                        {% for movie in movies %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card movie-card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ movie.title }}</h6>
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            Released: {{ movie.release_date.strftime('%Y') if movie.release_date else 'Unknown' }}
+                                        </small>
+                                    </p>
+                                    
+                                    <!-- Current Rating Display -->
+                                    {% if movie.user_rating %}
+                                    <div class="mb-2">
+                                        <span class="badge bg-success">
+                                            Your Rating: {{ movie.user_rating }}/5 ⭐
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Rating Stars -->
+                                    <div class="star-rating" data-movie-id="{{ movie.movie_id }}">
+                                        {% for i in range(5, 0, -1) %}
+                                        <input type="radio" name="rating-{{ movie.movie_id }}" 
+                                               id="star-{{ movie.movie_id }}-{{ i }}" value="{{ i }}"
+                                               {% if movie.user_rating == i %}checked{% endif %}
+                                               onchange="rateMovie({{ movie.movie_id }}, {{ i }})">
+                                        <label for="star-{{ movie.movie_id }}-{{ i }}">★</label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="d-flex justify-content-center mt-4">
+                        <nav>
+                            <ul class="pagination">
+                                {% if page > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}">
+                                        Previous
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page }}</span>
+                                </li>
+                                
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}">
+                                        Next
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                    
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x mb-3 text-muted"></i>
+                        <h5>No movies found</h5>
+                        {% if search %}
+                        <p class="text-muted">No movies match your search: "{{ search }}"</p>
+                        <a href="{{ url_for('movies') }}" class="btn btn-primary">View All Movies</a>
+                        {% else %}
+                        <p class="text-muted">The movie database seems to be empty</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

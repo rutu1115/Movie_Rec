@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="text-white">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Welcome, {{ username }}!
+            </h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recommendations Section -->
+    <div class="col-lg-8">
+        <div class="card recommendation-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-magic me-2"></i>
+                    Personalized Recommendations
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recommendations %}
+                    <div class="row">
+                        {% for movie in recommendations %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card movie-card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title text-truncate">{{ movie.title }}</h6>
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            Released: {{ movie.release_date.strftime('%Y') if movie.release_date else 'Unknown' }}
+                                        </small>
+                                        <br>
+                                        <span class="badge bg-primary">
+                                            Predicted: {{ movie.predicted_rating }}/5
+                                        </span>
+                                    </p>
+                                    
+                                    <!-- Rating Stars -->
+                                    <div class="star-rating mb-2" data-movie-id="{{ movie.movie_id }}">
+                                        {% for i in range(5, 0, -1) %}
+                                        <input type="radio" name="rating-{{ movie.movie_id }}" 
+                                               id="star-{{ movie.movie_id }}-{{ i }}" value="{{ i }}"
+                                               onchange="rateMovie({{ movie.movie_id }}, {{ i }})">
+                                        <label for="star-{{ movie.movie_id }}-{{ i }}">★</label>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    <!-- Feedback buttons -->
+                                    <div class="btn-group w-100" role="group">
+                                        <button type="button" class="btn btn-outline-success btn-sm" 
+                                                id="like-{{ movie.movie_id }}"
+                                                onclick="giveFeedback({{ movie.movie_id }}, 'like')">
+                                            <i class="fas fa-thumbs-up"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                id="dislike-{{ movie.movie_id }}"
+                                                onclick="giveFeedback({{ movie.movie_id }}, 'dislike')">
+                                            <i class="fas fa-thumbs-down"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-info-circle fa-3x mb-3 text-muted"></i>
+                        <h5>No recommendations yet</h5>
+                        <p class="text-muted">Rate some movies to get personalized recommendations!</p>
+                        <a href="{{ url_for('movies') }}" class="btn btn-primary">
+                            <i class="fas fa-star me-2"></i>Start Rating Movies
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity Sidebar -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>
+                    Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_ratings %}
+                    {% for rating in recent_ratings %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <h6 class="mb-1 text-truncate">{{ rating.title }}</h6>
+                            <small class="text-muted">
+                                {{ rating.timestamp.strftime('%b %d, %Y') }}
+                            </small>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning text-dark">
+                                {{ rating.rating }}/5 ⭐
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('movies') }}" class="btn btn-outline-primary btn-sm">
+                            View All Movies
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-star fa-2x mb-2 text-muted"></i>
+                        <p class="text-muted mb-0">No ratings yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Statistics Card -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Your Stats
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ recent_ratings|length }}</h4>
+                        <small class="text-muted">Movies Rated</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ recommendations|length }}</h4>
+                        <small class="text-muted">Recommendations</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
