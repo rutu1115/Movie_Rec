@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+
+# Virtual Environment
+venv/
+.env/
+
+# IDE/Editor files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Flask specific
+instance/
+*.log
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+ml-100k/
+
+# Ignore datasets and models
+*.dat
+*.csv
+*.pkl
+*.npz
+*.h5
+ml-100k/
+
